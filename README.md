@@ -31,17 +31,6 @@
     production version locally by using `npm run start`
 -   You're all set!
 
-## Deployment
-
-For [Cloudflare Pages](https://pages.cloudflare.com), use the following
-settings:
-
--   Build command: `npm run build`
--   Build output directory: `build`
--   Add environment variable `NPM_FLAGS` with the value `--force` in addition to
-    [the regular set of variables](#environment-variables). It helps prevent
-    build errors caused by strict dependency checks or outdated packages.
-
 ## Environment Variables
 
 ### `REACT_APP_ENVIRONMENT`
@@ -56,10 +45,8 @@ This variable affects the settings and behavior of the app, including internal
 configuration and interaction with external services. Depending on the project's
 context, the set of values can be easily extended.
 
+### New Variables
+
 The `REACT_APP_` prefix is retained for compatibility with existing environment
-files and is explicitly allowed in the Vite configuration.
-
-### Source Maps
-
-Production source maps are disabled in `vite.config.ts`. There is no need to set
-`GENERATE_SOURCEMAP`.
+files and is explicitly allowed in the Vite configuration. Use `REACT_APP_`
+prefix for all new variables.
