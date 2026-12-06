@@ -1,8 +1,19 @@
 # Frontend Starter
 
-Проект создан с фокусом на безопасности взаимодействия с open source. Версии
-используемых библиотек строго зафиксированы и не обновляются без особой
-необходимости.
+Данный проект является стартером для веб-сайтов на React и TypeScript.
+
+Проект создан с фокусом на безопасности взаимодействия с open source:
+
+-   Версии используемых библиотек строго зафиксированы и не обновляются без
+    особой необходимости.
+-   Файл .npmrc содержит инструкции, запрещающие выполнение скриптов при
+    установке пакетов, а также не позволяющие устанавливать слишком новые
+    версии, не проверенные сообществом. Помимо этого, блокируется установка
+    пакетов из всех источников кроме NPM.
+
+Изначально проект был создан на create-react-app, но позже переведен на Vite,
+поэтому в проекте могут находиться решения, нетипичные для современных
+сборщиков.
 
 ## How to Get Started
 
@@ -20,17 +31,6 @@
     production version locally by using `npm run start`
 -   You're all set!
 
-## Deployment
-
-For [Cloudflare Pages](https://pages.cloudflare.com), use the following
-settings:
-
--   Build command: `npx react-scripts build`
--   Build output directory: `build`
--   Add environment variable `NPM_FLAGS` with the value `--force` in addition to
-    [the regular set of variables](#environment-variables). It helps prevent
-    build errors caused by strict dependency checks or outdated packages.
-
 ## Environment Variables
 
 ### `REACT_APP_ENVIRONMENT`
@@ -45,15 +45,8 @@ This variable affects the settings and behavior of the app, including internal
 configuration and interaction with external services. Depending on the project's
 context, the set of values can be easily extended.
 
-### `GENERATE_SOURCEMAP`
+### New Variables
 
-Set it to `false` for preventing error messages regarding source maps.
-
-### Example configuration
-
-Usually, your `.env` file's content should look like:
-
-```
-REACT_APP_ENVIRONMENT=local
-GENERATE_SOURCEMAP=false
-```
+The `REACT_APP_` prefix is retained for compatibility with existing environment
+files and is explicitly allowed in the Vite configuration. Use `REACT_APP_`
+prefix for all new variables.
