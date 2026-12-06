@@ -3,9 +3,9 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "build": "node ./package_scripts/delete-build-folder.js && react-scripts build",
+        "build": "tsc --noEmit && vite build",
         "start": "serve -s build -l 3000",
-        "start:dev": "react-scripts start",
+        "start:dev": "vite",
         "format": "prettier --write ."
     },
     "dependencies": {
@@ -13,7 +13,6 @@
         "react-dom": "17.0.1",
         "react-helmet": "6.1.0",
         "react-router-dom": "5.3.0",
-        "react-scripts": "5.0.0",
         "uuid": "8.3.2",
         "web-vitals": "1.0.1"
     },
@@ -27,9 +26,11 @@
         "@types/react-helmet": "6.1.11",
         "@types/react-router-dom": "5.3.1",
         "@types/uuid": "10.0.0",
+        "@vitejs/plugin-react": "6.3.0",
         "prettier": "2.5.1",
         "serve": "13.0.2",
-        "typescript": "6.0.3"
+        "typescript": "6.0.3",
+        "vite": "8.3.8"
     },
     "browserslist": {
         "production": [

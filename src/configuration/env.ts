@@ -1,7 +1,7 @@
 import { isAppEnvironment } from "./app-environment";
 
 function getString(key: string): string | null {
-    return process.env[key] ?? null;
+    return import.meta.env[key] ?? null;
 }
 
 function getNumber(key: string): number | null {
