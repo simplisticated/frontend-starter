@@ -3,12 +3,10 @@ import { ENV } from "./env";
 
 function getAppConfiguration(environment: AppEnvironment) {
     return {
+        app: {},
         brand: {
             name: "Frontend Starter",
             url: "/",
-        },
-        app: {
-            iFrameAllowed: false,
         },
         pages: {
             home: {

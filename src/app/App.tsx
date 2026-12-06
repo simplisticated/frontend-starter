@@ -6,7 +6,8 @@ import { NotFoundPage } from "../pages/not-found/NotFoundPage";
 import { AppEnvironment } from "../configuration/app-environment";
 import { APP_CONFIGURATION } from "../configuration/configuration";
 import { ENV } from "../configuration/env";
-import ErrorBoundary from "./ErrorBoundary";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { IFramePlaceholder } from "./IFramePlaceholder";
 
 function Content() {
     const content = (
@@ -31,11 +32,7 @@ function Content() {
     return <ErrorBoundary content={content} />;
 }
 
-function IFramePlaceholder() {
-    return <div>iFrame is not allowed</div>;
-}
-
-export default function App() {
+export function App() {
     const isIFrame = (() => {
         try {
             return window.self !== window.top;
@@ -43,7 +40,7 @@ export default function App() {
             return true;
         }
     })();
-    if (isIFrame && !APP_CONFIGURATION.app.iFrameAllowed) {
+    if (isIFrame && !ENV.IFRAME_ALLOWED) {
         return <IFramePlaceholder />;
     }
     return <Content />;

@@ -6,4 +6,7 @@ export const ENV = {
         "REACT_APP_ENVIRONMENT",
         isAppEnvironment
     ),
+    IFRAME_ALLOWED: ENV_READER.getBooleanOrThrowError(
+        "REACT_APP_IFRAME_ALLOWED"
+    ),
 };

@@ -1,12 +1,12 @@
 function getString(key: string): string | null {
-    return import.meta.env[key] ?? null;
+    const value = import.meta.env[key];
+    return typeof value === "string" ? value : null;
 }
 
-function getStringOrThrowError(key: string): string | null {
+function getStringOrThrowError(key: string): string {
     const value = import.meta.env[key];
-    if (value === undefined) {
-        throwNotFoundError(key);
-    }
+    if (typeof value === "undefined") throwNotFoundError(key);
+    if (typeof value !== "string") throwUnexpectedTypeError(key);
     return value;
 }
 
@@ -17,6 +17,13 @@ function getNumber(key: string): number | null {
     return Number.isNaN(parsedNumber) ? null : parsedNumber;
 }
 
+function getNumberOrThrowError(key: string): number {
+    const stringValue = getStringOrThrowError(key).trim();
+    const parsedNumber = Number(stringValue);
+    if (Number.isNaN(parsedNumber)) throwUnexpectedTypeError(key);
+    return parsedNumber;
+}
+
 function getBoolean(key: string): boolean | null {
     const stringValue = getString(key)?.trim().toLowerCase();
     if (!stringValue) return null;
@@ -24,6 +31,15 @@ function getBoolean(key: string): boolean | null {
     const FALSE = String(false).toLowerCase();
     const isBoolean = [TRUE, FALSE].includes(stringValue);
     return isBoolean ? stringValue === TRUE : null;
+}
+
+function getBooleanOrThrowError(key: string): boolean {
+    const stringValue = getStringOrThrowError(key).trim().toLowerCase();
+    const TRUE = String(true).toLowerCase();
+    const FALSE = String(false).toLowerCase();
+    const isBoolean = [TRUE, FALSE].includes(stringValue);
+    if (!isBoolean) throwUnexpectedTypeError(key);
+    return stringValue === TRUE;
 }
 
 function getStringList(key: string, divider: string = ","): string[] | null {
@@ -79,18 +95,24 @@ function getTypedValueOrThrowError<ExpectedType>(
         return value;
     }
 
-    throw new Error(`Unexpected type of ${key}`);
+    throwUnexpectedTypeError(key);
 }
 
-function throwNotFoundError(key: string) {
+function throwNotFoundError(key: string): never {
     throw new Error(`${key} not found in environment variables`);
+}
+
+function throwUnexpectedTypeError(key: string): never {
+    throw new Error(`Unexpected type of ${key}`);
 }
 
 export const ENV_READER = {
     getString,
     getStringOrThrowError,
     getNumber,
+    getNumberOrThrowError,
     getBoolean,
+    getBooleanOrThrowError,
     getStringList,
     getNumberList,
     getTypedValue,

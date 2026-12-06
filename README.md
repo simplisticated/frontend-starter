@@ -45,6 +45,16 @@ This variable affects the settings and behavior of the app, including internal
 configuration and interaction with external services. Depending on the project's
 context, the set of values can be easily extended.
 
+### `REACT_APP_IFRAME_ALLOWED`
+
+Defines whether other websites are allowed to display this website in `iframe`.
+
+Possible values: `true`, `false`.
+
+When the variable is set to `false` and other website is trying to load this
+website in `iframe`, the content will be replaced with the
+[IFramePlaceholder](./src/app/IFramePlaceholder.tsx) component.
+
 ### New Variables
 
 The `REACT_APP_` prefix is retained for compatibility with existing environment
