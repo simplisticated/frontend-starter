@@ -1,8 +1,19 @@
 # Frontend Starter
 
-Проект создан с фокусом на безопасности взаимодействия с open source. Версии
-используемых библиотек строго зафиксированы и не обновляются без особой
-необходимости.
+Данный проект является стартером для веб-сайтов на React и TypeScript.
+
+Проект создан с фокусом на безопасности взаимодействия с open source:
+
+-   Версии используемых библиотек строго зафиксированы и не обновляются без
+    особой необходимости.
+-   Файл .npmrc содержит инструкции, запрещающие выполнение скриптов при
+    установке пакетов, а также не позволяющие устанавливать слишком новые
+    версии, не проверенные сообществом. Помимо этого, блокируется установка
+    пакетов из всех источников кроме NPM.
+
+Изначально проект был создан на create-react-app, но позже переведен на Vite,
+поэтому в проекте могут находиться решения, нетипичные для современных
+сборщиков.
 
 ## How to Get Started
 
@@ -45,10 +56,10 @@ This variable affects the settings and behavior of the app, including internal
 configuration and interaction with external services. Depending on the project's
 context, the set of values can be easily extended.
 
-The `REACT_APP_` prefix is retained for compatibility with existing
-environment files and is explicitly allowed in the Vite configuration.
+The `REACT_APP_` prefix is retained for compatibility with existing environment
+files and is explicitly allowed in the Vite configuration.
 
 ### Source Maps
 
-Production source maps are disabled in `vite.config.ts`. There is no need to
-set `GENERATE_SOURCEMAP`.
+Production source maps are disabled in `vite.config.ts`. There is no need to set
+`GENERATE_SOURCEMAP`.
