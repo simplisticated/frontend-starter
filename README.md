@@ -1,10 +1,8 @@
 # Frontend Starter
 
-## Requirements
-
--   Node.js
--   NPM
--   TypeScript
+Проект создан с фокусом на безопасности взаимодействия с open source. Версии
+используемых библиотек строго зафиксированы и не обновляются без особой
+необходимости.
 
 ## How to Get Started
 
