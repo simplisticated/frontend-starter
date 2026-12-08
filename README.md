@@ -27,8 +27,12 @@
     environment.
 -   Type in terminal: `npm install`
 -   To run locally, use: `npm run start:dev`
--   Before going to production, update [sitemap.xml](./public/sitemap.xml),
-    [robots.txt](./public/robots.txt), and [index.html](./index.html).
+-   Before going to production, fill required information in the following
+    files:
+    -   [sitemap.xml](./public/sitemap.xml): add URLs for all pages;
+    -   [robots.txt](./public/robots.txt): change only when it's really needed;
+    -   [index.html](./index.html): `html lang`, `description`, `og:url`,
+        `og:title`, `og:description`, `og:image`, `og:site_name`.
 -   To build for production: `npm run build`, and then you can run the
     production version locally by using `npm run start`
 -   You're all set!
