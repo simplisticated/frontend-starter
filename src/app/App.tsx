@@ -1,5 +1,5 @@
 import { BrowserRouter, Switch, Route } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { Helmet, HelmetProvider } from "react-helmet-async";
 import { MainLayout } from "../layouts/main/MainLayout";
 import { MainPage } from "../pages/main/MainPage";
 import { NotFoundPage } from "../pages/not-found/NotFoundPage";
@@ -40,8 +40,10 @@ export function App() {
             return true;
         }
     })();
-    if (isIFrame && !ENV.IFRAME_ALLOWED) {
-        return <IFramePlaceholder />;
-    }
-    return <Content />;
+
+    return (
+        <HelmetProvider>
+            {isIFrame && !ENV.IFRAME_ALLOWED ? <IFramePlaceholder /> : <Content />}
+        </HelmetProvider>
+    );
 }
