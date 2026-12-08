@@ -29,7 +29,7 @@
         "@types/uuid": "10.0.0",
         "@vitejs/plugin-react": "6.3.0",
         "prettier": "2.5.1",
-        "serve": "13.0.2",
+        "serve": "14.2.8",
         "typescript": "7.0.2",
         "vite": "8.3.8"
     },
