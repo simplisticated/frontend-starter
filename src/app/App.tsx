@@ -1,47 +1,21 @@
-import { BrowserRouter, Switch, Route } from "react-router-dom";
-import { Helmet } from "react-helmet";
-import { MainLayout } from "../layouts/main/MainLayout";
-import { MainPage } from "../pages/main/MainPage";
-import { NotFoundPage } from "../pages/not-found/NotFoundPage";
-import { AppEnvironment } from "../configuration/app-environment";
-import { APP_CONFIGURATION } from "../configuration/configuration";
+import { HelmetProvider } from "react-helmet-async";
 import { ENV } from "../configuration/env";
-import { ErrorBoundary } from "./ErrorBoundary";
 import { IFramePlaceholder } from "./IFramePlaceholder";
-
-function Content() {
-    const content = (
-        <>
-            <BrowserRouter>
-                <Switch>
-                    <Route exact path={APP_CONFIGURATION.pages.home.url}>
-                        <MainLayout content={<MainPage />} />
-                    </Route>
-                    <Route>
-                        <MainLayout content={<NotFoundPage />} />
-                    </Route>
-                </Switch>
-            </BrowserRouter>
-            <Helmet>
-                {ENV.CURRENT_ENVIRONMENT !== AppEnvironment.production && (
-                    <title>{ENV.CURRENT_ENVIRONMENT} environment</title>
-                )}
-            </Helmet>
-        </>
-    );
-    return <ErrorBoundary content={content} />;
-}
+import { Content } from "./Content";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { isIFrame } from "../tools/is-iframe";
 
 export function App() {
-    const isIFrame = (() => {
-        try {
-            return window.self !== window.top;
-        } catch {
-            return true;
-        }
-    })();
-    if (isIFrame && !ENV.IFRAME_ALLOWED) {
-        return <IFramePlaceholder />;
-    }
-    return <Content />;
+    const shouldUseIFramePlaceholder = isIFrame() && !ENV.IFRAME_ALLOWED;
+    const content = shouldUseIFramePlaceholder ? (
+        <IFramePlaceholder />
+    ) : (
+        <Content />
+    );
+
+    return (
+        <HelmetProvider>
+            <ErrorBoundary content={content} />
+        </HelmetProvider>
+    );
 }
