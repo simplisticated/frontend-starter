@@ -6,10 +6,9 @@ import { ENV } from "../configuration/env";
 import { MainLayout } from "../layouts/main/MainLayout";
 import { MainPage } from "../pages/main/MainPage";
 import { NotFoundPage } from "../pages/not-found/NotFoundPage";
-import { ErrorBoundary } from "./ErrorBoundary";
 
 export function Content() {
-    const content = (
+    return (
         <>
             <BrowserRouter>
                 <Switch>
@@ -28,5 +27,4 @@ export function Content() {
             </Helmet>
         </>
     );
-    return <ErrorBoundary content={content} />;
 }
