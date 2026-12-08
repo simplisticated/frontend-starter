@@ -2,6 +2,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { ENV } from "../configuration/env";
 import { IFramePlaceholder } from "./IFramePlaceholder";
 import { Content } from "./Content";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 export function App() {
     const isIFrame = (() => {
@@ -12,10 +13,11 @@ export function App() {
         }
     })();
     const shouldUseIFramePlaceholder = isIFrame && !ENV.IFRAME_ALLOWED;
+    const content = shouldUseIFramePlaceholder ? <IFramePlaceholder /> : <Content />;
 
     return (
         <HelmetProvider>
-            {shouldUseIFramePlaceholder ? <IFramePlaceholder /> : <Content />}
+            <ErrorBoundary content={content} />
         </HelmetProvider>
     );
 }
