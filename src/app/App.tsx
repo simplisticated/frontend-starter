@@ -1,5 +1,5 @@
 import { BrowserRouter, Switch, Route } from "react-router-dom";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import { MainLayout } from "../layouts/main/MainLayout";
 import { MainPage } from "../pages/main/MainPage";
 import { NotFoundPage } from "../pages/not-found/NotFoundPage";
