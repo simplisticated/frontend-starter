@@ -4,7 +4,7 @@
     "private": true,
     "scripts": {
         "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
-        "start": "serve -s build -l 3000",
+        "start": "serve build -l 3000",
         "start:dev": "vite",
         "format": "prettier --write .",
         "build:spa": "tsc --noEmit && vite build",

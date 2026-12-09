@@ -48,7 +48,7 @@
 
 The production build uses Puppeteer to open the built application in headless
 Chrome and save the rendered HTML for each route listed in
-[`scripts/prerender.mjs](./scripts/prerender.mjs).
+[scripts/prerender.mjs](./scripts/prerender.mjs).
 
 To prerender another page:
 
@@ -60,18 +60,26 @@ To prerender another page:
 
 The script starts and stops Vite's production preview server itself. You do not
 need to run a server manually. It fails the build if a route cannot be opened,
-does not render an `h1`, has an empty title, or throws a JavaScript error.
-The homepage snapshot is written last so it cannot be served as the SPA
-fallback while other routes are being rendered.
+does not render an `h1`, has an empty title, has a failed local script/style/
+font resource, or throws a JavaScript error. Each route is rendered in a fresh
+browser context, and generated files are written only after all routes render
+successfully.
 
 Only real, registered, indexable pages should be added to the route list.
 Do not add the catch-all 404 route.
+
+The `npm run start` command serves the generated files as static assets. Do not
+add the `-s` / `--single` option: that option rewrites every URL to the root
+`index.html`, hiding the route-specific prerendered files during local testing.
 
 When deploying to Cloudflare Workers Static Assets, preserve the generated
 directory structure. The `auto-trailing-slash` HTML handling mode (the
 default) resolves paths such as `/about` to `/about/index.html`. Avoid a
 Worker-wide SPA rewrite that always returns the root `index.html`, because
 that would bypass route-specific prerendered pages.
+
+Use `npm run build:spa` only when you intentionally need a regular SPA build
+without the prerendering step.
 
 ## Environment Variables
 
@@ -81,7 +89,7 @@ Possible values:
 
 -   `production` — official production build
 -   `internal` — for internal team testing
--   `local` — for running the app locally
+-   `local` — for local development
 
 This variable affects the settings and behavior of the app, including internal
 configuration and interaction with external services. Depending on the
