@@ -36,11 +36,13 @@ unconventional for modern build tools.
 -   To run locally, use `npm run start:dev`.
 -   Before going to production, fill required information in the following
     files:
-    -   sitemap.xml: add URLs for all public pages;
-    -   robots.txt: change only when it's really needed and replace the example
-        domain in the Sitemap directive;
-    -   index.html: set the correct html lang, description, og:url, og:title,
-        og:description, og:image, and og:site_name.
+    -   [sitemap.xml](./public/sitemap.xml): add URLs for all public pages;
+    -   [robots.txt](./public/robots.txt): change only when it's really needed
+        and replace the example domain in the Sitemap directive;
+    -   [index.html](./index.html): set the correct html lang, description,
+        og:url, og:title, og:description, og:image, and og:site_name;
+    -   [package.json](./package.json): make sure that all public routes are
+        declared in `prerender.routes`.
 -   Run `npm run build` to type-check, build the Vite application, and prerender
     the configured routes.
 -   The production files are written to build/. Deploy the entire directory,
