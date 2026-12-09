@@ -220,9 +220,17 @@ async function renderRoute(browser, route, outputPath, options = {}) {
                 );
             }
 
-            const finalRoute = normalizeRoute(
-                new URL(page.url()).pathname
-            );
+            const finalUrl = new URL(page.url());
+
+            if (finalUrl.origin !== previewOrigin) {
+                throw new Error(
+                    "The route redirected outside the local preview origin: " +
+                        finalUrl.origin +
+                        "."
+                );
+            }
+
+            const finalRoute = normalizeRoute(finalUrl.pathname);
 
             if (finalRoute !== route) {
                 throw new Error(
