@@ -19,16 +19,27 @@ const contentTimeout = 10_000;
 const networkIdleTimeout = 15_000;
 
 const routes = ["/"];
+const notFoundRoute = "/__prerender-not-found__";
 
 const invalidPathCharacters = /[\\<>:"|?*\u0000-\u001F]/;
-const reservedWindowsName = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+const reservedWindowsName =
+    /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+
+const criticalResourceTypes = new Set([
+    "document",
+    "script",
+    "stylesheet",
+    "font",
+    "image",
+    "xhr",
+    "fetch",
+]);
 
 /**
- * Add only real, publicly accessible routes that are registered in the
- * application's React Router configuration.
+ * Add only real, publicly accessible, indexable routes registered in
+ * the application's React Router configuration.
  *
- * Every route must render a visible H1. The catch-all 404 page must not be
- * included in this list.
+ * Every public route must render a visible H1 inside #main-content.
  */
 function normalizeRoute(route) {
     if (
@@ -46,11 +57,9 @@ function normalizeRoute(route) {
         );
     }
 
-    // A trailing slash does not change the output directory.
     const routeWithoutTrailingSlash =
         route.length > 1 && route.endsWith("/") ? route.slice(0, -1) : route;
 
-    // Repeated slashes would make URL and filesystem path handling ambiguous.
     if (routeWithoutTrailingSlash.includes("//")) {
         throw new Error("Route contains repeated slashes: " + route);
     }
@@ -118,6 +127,216 @@ async function writeHtml(outputPath, html) {
     }
 }
 
+async function renderRoute(browser, route, outputPath, options = {}) {
+    let context;
+
+    try {
+        context = await browser.createBrowserContext();
+
+        const page = await context.newPage();
+
+        await page.setViewport({
+            width: 1280,
+            height: 800,
+            deviceScaleFactor: 1,
+        });
+
+        page.setDefaultNavigationTimeout(navigationTimeout);
+        page.setDefaultTimeout(navigationTimeout);
+
+        const pageErrors = [];
+        const resourceErrors = [];
+
+        const handlePageError = error => {
+            pageErrors.push(error.message);
+        };
+
+        const handleConsoleMessage = message => {
+            if (message.type() === "error") {
+                pageErrors.push("Console error: " + message.text());
+            }
+        };
+
+        const handleResponse = response => {
+            const request = response.request();
+
+            if (
+                response.status() >= 400 &&
+                criticalResourceTypes.has(request.resourceType()) &&
+                new URL(response.url()).origin === previewOrigin
+            ) {
+                resourceErrors.push(
+                    response.status() +
+                        " " +
+                        request.resourceType() +
+                        " " +
+                        new URL(response.url()).pathname
+                );
+            }
+        };
+
+        const handleRequestFailed = request => {
+            if (
+                criticalResourceTypes.has(request.resourceType()) &&
+                new URL(request.url()).origin === previewOrigin
+            ) {
+                const failure = request.failure();
+
+                if (failure?.errorText !== "net::ERR_ABORTED") {
+                    resourceErrors.push(
+                        "Failed " +
+                            request.resourceType() +
+                            " request " +
+                            new URL(request.url()).pathname +
+                            " (" +
+                            (failure?.errorText || "unknown error") +
+                            ")"
+                    );
+                }
+            }
+        };
+
+        page.on("pageerror", handlePageError);
+        page.on("console", handleConsoleMessage);
+        page.on("response", handleResponse);
+        page.on("requestfailed", handleRequestFailed);
+
+        try {
+            console.log("Prerendering " + route + "...");
+
+            const response = await page.goto(
+                new URL(route, previewOrigin).href,
+                {
+                    waitUntil: "domcontentloaded",
+                    timeout: navigationTimeout,
+                }
+            );
+
+            if (!response || !response.ok()) {
+                const status = response ? response.status() : "no response";
+
+                throw new Error(
+                    "Navigation failed with HTTP " + status + "."
+                );
+            }
+
+            const finalRoute = normalizeRoute(
+                new URL(page.url()).pathname
+            );
+
+            if (finalRoute !== route) {
+                throw new Error(
+                    "The route redirected to " + finalRoute + "."
+                );
+            }
+
+            await page.waitForFunction(
+                () => {
+                    const root = document.getElementById("root");
+                    return Boolean(root && root.children.length > 0);
+                },
+                { timeout: navigationTimeout }
+            );
+
+            await page.waitForSelector("#main-content h1", {
+                visible: true,
+                timeout: contentTimeout,
+            });
+
+            await page.waitForNetworkIdle({
+                idleTime: 800,
+                timeout: networkIdleTimeout,
+            });
+
+            await page.evaluate(async () => {
+                await document.fonts.ready;
+            });
+
+            const pageState = await page.evaluate(() => {
+                const mainContent = document.querySelector("#main-content");
+
+                return {
+                    title: document.title.trim(),
+                    heading:
+                        mainContent
+                            ?.querySelector("h1")
+                            ?.textContent?.trim() || "",
+                    content: mainContent?.textContent?.trim() || "",
+                    robots:
+                        document
+                            .querySelector('meta[name="robots"]')
+                            ?.getAttribute("content")
+                            ?.toLowerCase() || "",
+                };
+            });
+
+            if (!pageState.heading || !pageState.content) {
+                throw new Error(
+                    "The route rendered without its expected page content."
+                );
+            }
+
+            if (!pageState.title) {
+                throw new Error("The route has an empty document title.");
+            }
+
+            if (
+                options.requireNoindex &&
+                !/\bnoindex\b/i.test(pageState.robots)
+            ) {
+                throw new Error(
+                    'The 404 page must have a robots meta tag containing "noindex".'
+                );
+            }
+
+            if (pageErrors.length > 0) {
+                throw new Error(
+                    "Browser errors:\n" + [...new Set(pageErrors)].join("\n")
+                );
+            }
+
+            if (resourceErrors.length > 0) {
+                throw new Error(
+                    "Local page resources failed:\n" +
+                        [...new Set(resourceErrors)].join("\n")
+                );
+            }
+
+            const html = await page.content();
+
+            if (
+                !html.includes('id="root"') ||
+                !html.includes('id="main-content"')
+            ) {
+                throw new Error(
+                    "The captured document is missing the application markup."
+                );
+            }
+
+            console.log("Rendered " + route + ".");
+
+            return {
+                route,
+                outputPath,
+                html,
+            };
+        } finally {
+            page.off("pageerror", handlePageError);
+            page.off("console", handleConsoleMessage);
+            page.off("response", handleResponse);
+            page.off("requestfailed", handleRequestFailed);
+        }
+    } catch (error) {
+        throw new Error("Prerender failed for route " + route + ".", {
+            cause: error,
+        });
+    } finally {
+        if (context) {
+            await context.close();
+        }
+    }
+}
+
 async function main() {
     const indexPath = path.join(outputDir, "index.html");
     const originalIndexHtml = await readFile(indexPath, "utf8");
@@ -127,6 +346,7 @@ async function main() {
     }
 
     const normalizedRoutes = routes.map(normalizeRoute);
+    const normalizedNotFoundRoute = normalizeRoute(notFoundRoute);
 
     if (!normalizedRoutes.includes("/")) {
         throw new Error('The prerender route list must include the homepage "/".');
@@ -136,7 +356,26 @@ async function main() {
         throw new Error("The prerender route list contains duplicate paths.");
     }
 
-    // Prevent route output collisions on case-insensitive filesystems.
+    if (normalizedRoutes.includes(normalizedNotFoundRoute)) {
+        throw new Error(
+            "The internal 404 rendering path must not be in the public route list."
+        );
+    }
+
+    if (
+        normalizedRoutes.some(
+            route =>
+                route
+                    .split("/")
+                    .filter(Boolean)[0]
+                    ?.toLowerCase() === "404.html"
+        )
+    ) {
+        throw new Error(
+            'Routes starting with "/404.html" are reserved for the generated 404 page.'
+        );
+    }
+
     const outputPathKeys = normalizedRoutes.map(route =>
         getOutputPath(route).toLowerCase()
     );
@@ -170,168 +409,25 @@ async function main() {
             );
         }
 
-        // Render every route in a clean browser context so cookies,
-        // localStorage, and cache from one route cannot affect another.
         const renderedPages = [];
 
         for (const route of normalizedRoutes) {
-            let context;
-
-            try {
-                context = await browser.createBrowserContext();
-
-                const page = await context.newPage();
-                await page.setViewport({
-                    width: 1280,
-                    height: 800,
-                    deviceScaleFactor: 1,
-                });
-
-                page.setDefaultNavigationTimeout(navigationTimeout);
-                page.setDefaultTimeout(navigationTimeout);
-
-                const pageErrors = [];
-                const resourceErrors = [];
-
-                const handlePageError = error => {
-                    pageErrors.push(error.message);
-                };
-
-                const handleResponse = response => {
-                    const resourceType = response.request().resourceType();
-
-                    if (
-                        response.status() >= 400 &&
-                        ["document", "script", "stylesheet", "font"].includes(
-                            resourceType
-                        ) &&
-                        new URL(response.url()).origin === previewOrigin
-                    ) {
-                        resourceErrors.push(
-                            response.status() + " " + new URL(response.url()).pathname
-                        );
-                    }
-                };
-
-                page.on("pageerror", handlePageError);
-                page.on("response", handleResponse);
-
-                try {
-                    console.log("Prerendering " + route + "...");
-
-                    const response = await page.goto(
-                        new URL(route, previewOrigin).href,
-                        {
-                            waitUntil: "domcontentloaded",
-                            timeout: navigationTimeout,
-                        }
-                    );
-
-                    if (!response || !response.ok()) {
-                        const status = response
-                            ? response.status()
-                            : "no response";
-
-                        throw new Error(
-                            "Navigation failed with HTTP " + status + "."
-                        );
-                    }
-
-                    const finalRoute = normalizeRoute(
-                        new URL(page.url()).pathname
-                    );
-
-                    if (finalRoute !== route) {
-                        throw new Error(
-                            "The route redirected to " + finalRoute + "."
-                        );
-                    }
-
-                    // Wait until React has mounted before checking page content.
-                    await page.waitForFunction(
-                        () => {
-                            const root = document.getElementById("root");
-                            return Boolean(root && root.children.length > 0);
-                        },
-                        { timeout: navigationTimeout }
-                    );
-
-                    await page.waitForSelector("#root h1", {
-                        visible: true,
-                        timeout: contentTimeout,
-                    });
-
-                    await page.waitForNetworkIdle({
-                        idleTime: 800,
-                        timeout: networkIdleTimeout,
-                    });
-
-                    await page.evaluate(async () => {
-                        await document.fonts.ready;
-                    });
-
-                    const pageState = await page.evaluate(() => ({
-                        title: document.title.trim(),
-                        heading:
-                            document
-                                .querySelector("#root h1")
-                                ?.textContent?.trim() || "",
-                        content:
-                            document
-                                .querySelector("#root")
-                                ?.textContent?.trim() || "",
-                    }));
-
-                    if (!pageState.heading || !pageState.content) {
-                        throw new Error(
-                            "The route rendered without visible page content."
-                        );
-                    }
-
-                    if (!pageState.title) {
-                        throw new Error("The route has an empty document title.");
-                    }
-
-                    if (pageErrors.length > 0) {
-                        throw new Error(
-                            "JavaScript errors:\n" + pageErrors.join("\n")
-                        );
-                    }
-
-                    if (resourceErrors.length > 0) {
-                        throw new Error(
-                            "Local page resources failed:\n" +
-                                resourceErrors.join("\n")
-                        );
-                    }
-
-                    const html = await page.content();
-
-                    renderedPages.push({
-                        route,
-                        outputPath: getOutputPath(route),
-                        html,
-                    });
-
-                    console.log("Rendered " + route + ".");
-                } finally {
-                    page.off("pageerror", handlePageError);
-                    page.off("response", handleResponse);
-                }
-            } catch (error) {
-                throw new Error("Prerender failed for route " + route + ".", {
-                    cause: error,
-                });
-            } finally {
-                if (context) {
-                    await context.close();
-                }
-            }
+            renderedPages.push(
+                await renderRoute(browser, route, getOutputPath(route))
+            );
         }
 
-        // Do not modify build output until every route has rendered
-        // successfully. Write the homepage last to keep it as the SPA shell
-        // while the other routes are being captured.
+        renderedPages.push(
+            await renderRoute(
+                browser,
+                normalizedNotFoundRoute,
+                path.join(outputDir, "404.html"),
+                { requireNoindex: true }
+            )
+        );
+
+        // Do not modify build output until every page has rendered successfully.
+        // Write the homepage last so it remains the SPA fallback during capture.
         for (const renderedPage of renderedPages) {
             if (renderedPage.route !== "/") {
                 await writeHtml(renderedPage.outputPath, renderedPage.html);
@@ -343,11 +439,17 @@ async function main() {
 
         const homepage = renderedPages.find(page => page.route === "/");
 
-        await writeHtml(homepage.outputPath, homepage.html);
+        if (!homepage) {
+            throw new Error("The homepage was not prerendered.");
+        }
+
+        await writeHtml(indexPath, homepage.html);
         console.log("Saved build/index.html");
 
         console.log(
-            "Prerender completed: " + normalizedRoutes.length + " route(s)."
+            "Prerender completed: " +
+                normalizedRoutes.length +
+                " public route(s) and one 404 page."
         );
     } finally {
         try {
