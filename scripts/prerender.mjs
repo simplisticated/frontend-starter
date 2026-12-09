@@ -18,7 +18,13 @@ const navigationTimeout = 30_000;
 const contentTimeout = 10_000;
 const networkIdleTimeout = 15_000;
 
-const routes = ["/"];
+/**
+ * Add only real, publicly accessible, indexable routes registered in
+ * the app's React Router configuration.
+ *
+ * Every public route must render a visible H1 inside #main-content.
+ */
+const routes = ["/", "/test"];
 const notFoundRoute = "/__prerender-not-found__";
 
 const invalidPathCharacters = /[\\<>:"|?*\u0000-\u001F]/;
@@ -33,12 +39,6 @@ const criticalResourceTypes = new Set([
     "fetch",
 ]);
 
-/**
- * Add only real, publicly accessible, indexable routes registered in
- * the application's React Router configuration.
- *
- * Every public route must render a visible H1 inside #main-content.
- */
 function normalizeRoute(route) {
     if (
         typeof route !== "string" ||
