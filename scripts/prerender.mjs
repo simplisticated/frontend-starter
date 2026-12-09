@@ -19,12 +19,43 @@ const contentTimeout = 10_000;
 const networkIdleTimeout = 15_000;
 
 /**
+ * Loads routes from package.json declared in `prerender.routes`.
+ *
  * Add only real, publicly accessible, indexable routes registered in
  * the app's React Router configuration.
  *
  * Every public route must render a visible H1 inside #main-content.
  */
-const routes = ["/"];
+async function getRoutesAsync() {
+    const packageJson = await (async () => {
+        try {
+            const rawData = await readFile(`./package.json`);
+            return JSON.parse(rawData);
+        } catch {
+            return null;
+        }
+    })();
+    if (!packageJson) {
+        throw new Error("");
+    }
+    if (!packageJson.prerender) {
+        throw new Error("");
+    }
+    if (!packageJson.prerender.routes) {
+        throw new Error("");
+    }
+    if (packageJson.prerender.routes.length === 0) {
+        throw new Error("");
+    }
+    if (
+        !packageJson.prerender.routes.every(value => typeof value === "string")
+    ) {
+        throw new Error("");
+    }
+    return packageJson.prerender.routes;
+}
+
+const routes = await getRoutesAsync();
 const notFoundRoute = "/__prerender-not-found__";
 
 const invalidPathCharacters = /[\\<>:"|?*\u0000-\u001F]/;
