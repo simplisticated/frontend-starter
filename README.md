@@ -1,19 +1,21 @@
 # Frontend Starter
 
-Данный проект является стартером для веб-сайтов на React и TypeScript.
+This project is a starter for building websites with React and TypeScript.
 
-Проект создан с фокусом на безопасности взаимодействия с open source:
+The project was designed with a strong focus on security when working with
+open-source software:
 
--   Версии используемых библиотек строго зафиксированы и не обновляются без
-    особой необходимости.
--   Файл .npmrc содержит инструкции, запрещающие выполнение скриптов при
-    установке пакетов, а также не позволяющие устанавливать слишком новые
-    версии, не проверенные сообществом. Помимо этого, блокируется установка
-    пакетов из всех источников кроме NPM.
+-   All dependency versions are strictly pinned and are not updated unless
+    absolutely necessary.
+-   The `.npmrc` file includes settings that disable the execution of scripts
+    during package installation and prevent the installation of recently
+    released versions that have not yet been sufficiently vetted by the
+    community. Additionally, package installation is restricted to NPM, blocking
+    all other sources.
 
-Изначально проект был создан на create-react-app, но позже переведен на Vite,
-поэтому в проекте могут находиться решения, нетипичные для современных
-сборщиков.
+The project was originally built with Create React App and later migrated to
+Vite. As a result, it may contain some implementation choices that are
+unconventional for modern build tools.
 
 ## How to Get Started
 
@@ -27,9 +29,9 @@
     environment.
 -   Type in terminal: npm install.
 -   Install the Chrome version used by the pinned Puppeteer version:
-    `npm run prerender:install-browser`. This is a one-time setup per development
-    environment. The browser is not downloaded automatically because .npmrc
-    disables package installation scripts.
+    `npm run prerender:install-browser`. This is a one-time setup per
+    development environment. The browser is not downloaded automatically because
+    .npmrc disables package installation scripts.
 -   To run locally, use `npm run start:dev`.
 -   Before going to production, fill required information in the following
     files:
