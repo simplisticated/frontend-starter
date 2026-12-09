@@ -59,23 +59,22 @@ Chrome and save the rendered HTML for each route listed in
 To prerender another page:
 
 1. Register the route in the React Router configuration.
-2. Add its pathname to the routes array in scripts/prerender.mjs.
-3. Make sure the page renders a visible h1 inside #main-content and has a
-   non-empty document title. Set page-specific title and metadata with
-   react-helmet-async.
-4. Add the public URL to public/sitemap.xml separately.
+2. Add its pathname to the `prerender.routes` array in
+   [package.json](./package.json).
+3. Make sure the page renders a visible `h1` inside `#main-content`.
+4. Add the public URL to [sitemap.xml](./public/sitemap.xml).
 
-The script starts and stops Vite's production preview server itself. You do not
-need to run a server manually. It fails the build if a route cannot be opened,
-redirects to another path, does not render the expected h1, has an empty title,
-contains browser JavaScript errors, or has failed local critical resources. Each
-route is rendered in a fresh browser context. Generated files are written only
-after all pages have rendered successfully.
+The script starts and stops production preview server itself. It fails the build
+if a route cannot be opened, redirects to another path, does not render the
+expected h1, has an empty title, contains browser JavaScript errors, or has
+failed local critical resources. Each route is rendered in a fresh browser
+context. Generated files are written only after all pages have rendered
+successfully.
 
-The script also generates build/404.html from the application's NotFoundPage.
-That page must render an h1 and include a robots meta tag containing noindex.
-The generated 404 page is not part of the public route list and must not be
-added to the sitemap.
+The script also generates `build/404.html` from the
+[NotFoundPage](./src/pages/not-found/NotFoundPage.tsx). That page must render an
+h1 and include a robots meta tag containing noindex. The generated 404 page is
+not part of the public route list and must not be added to the sitemap.
 
 Only real, registered, indexable pages should be added to the public route list.
 Do not add the catch-all 404 route.
