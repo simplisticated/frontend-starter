@@ -26,11 +26,11 @@
     specify the environment variables that should be used in the production
     environment.
 -   Type in terminal: npm install.
--   Install the Chrome version used by the pinned Puppeteer version: npm run
-    prerender:install-browser. This is a one-time setup per development
+-   Install the Chrome version used by the pinned Puppeteer version:
+    `npm run prerender:install-browser`. This is a one-time setup per development
     environment. The browser is not downloaded automatically because .npmrc
     disables package installation scripts.
--   To run locally, use npm run start:dev.
+-   To run locally, use `npm run start:dev`.
 -   Before going to production, fill required information in the following
     files:
     -   sitemap.xml: add URLs for all public pages;
@@ -38,11 +38,11 @@
         domain in the Sitemap directive;
     -   index.html: set the correct html lang, description, og:url, og:title,
         og:description, og:image, and og:site_name.
--   Run npm run build to type-check, build the Vite application, and prerender
+-   Run `npm run build` to type-check, build the Vite application, and prerender
     the configured routes.
 -   The production files are written to build/. Deploy the entire directory,
     preserving its nested folders and their index.html files.
--   To test the production output locally, use npm run start.
+-   To test the production output locally, use `npm run start`.
 -   You're all set!
 
 ## Static Prerendering
@@ -75,7 +75,7 @@ added to the sitemap.
 Only real, registered, indexable pages should be added to the public route list.
 Do not add the catch-all 404 route.
 
-The npm run start command serves the generated files as static assets. Do not
+The `npm run start` command serves the generated files as static assets. Do not
 add the -s / --single option: it rewrites every URL to the root index.html and
 hides route-specific prerendered files during local testing.
 
@@ -89,7 +89,7 @@ pages and turns missing pages into soft 404s.
 
 Use `npm run build:spa` only when you intentionally need a regular SPA build
 without the prerendering step. To serve that build with the usual SPA history
-fallback, run npm run start:spa instead of `npm run start`.
+fallback, run `npm run start:spa` instead of `npm run start`.
 
 When hydrating a prerendered page, the first client render must match the
 generated HTML. Do not read GET parameters or `localStorage` in a state
