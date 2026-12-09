@@ -268,11 +268,15 @@ async function renderRoute(browser, route, outputPath, options = {}) {
                         mainContent?.querySelector("h1")?.textContent?.trim() ||
                         "",
                     content: mainContent?.textContent?.trim() || "",
-                    robots:
-                        document
-                            .querySelector('meta[name="robots"]')
-                            ?.getAttribute("content")
-                            ?.toLowerCase() || "",
+                    robots: Array.from(
+                        document.querySelectorAll('meta[name="robots"]')
+                    )
+                        .map(
+                            meta =>
+                                meta.getAttribute("content")?.toLowerCase() ||
+                                ""
+                        )
+                        .join(", "),
                 };
             });
 
@@ -293,6 +297,18 @@ async function renderRoute(browser, route, outputPath, options = {}) {
                 throw new Error(
                     'The 404 page must have a robots meta tag containing "noindex".'
                 );
+            }
+
+            if (options.requireNoindex) {
+                await page.evaluate(() => {
+                    const robotsTags = Array.from(
+                        document.querySelectorAll('meta[name="robots"]')
+                    );
+
+                    for (const robotsTag of robotsTags.slice(0, -1)) {
+                        robotsTag.remove();
+                    }
+                });
             }
 
             if (pageErrors.length > 0) {
