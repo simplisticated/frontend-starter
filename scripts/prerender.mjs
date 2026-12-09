@@ -22,8 +22,6 @@ const routes = ["/"];
 const notFoundRoute = "/__prerender-not-found__";
 
 const invalidPathCharacters = /[\\<>:"|?*\u0000-\u001F]/;
-const reservedWindowsName =
-    /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
 
 const criticalResourceTypes = new Set([
     "document",
@@ -86,8 +84,7 @@ function normalizeRoute(route) {
             segment.includes("\\") ||
             invalidPathCharacters.test(segment) ||
             segment.endsWith(".") ||
-            segment.endsWith(" ") ||
-            reservedWindowsName.test(segment)
+            segment.endsWith(" ")
         ) {
             throw new Error("Route contains an unsafe path segment: " + route);
         }
@@ -215,9 +212,7 @@ async function renderRoute(browser, route, outputPath, options = {}) {
             if (!response || !response.ok()) {
                 const status = response ? response.status() : "no response";
 
-                throw new Error(
-                    "Navigation failed with HTTP " + status + "."
-                );
+                throw new Error("Navigation failed with HTTP " + status + ".");
             }
 
             const finalUrl = new URL(page.url());
@@ -239,9 +234,7 @@ async function renderRoute(browser, route, outputPath, options = {}) {
             const finalRoute = normalizeRoute(finalUrl.pathname);
 
             if (finalRoute !== route) {
-                throw new Error(
-                    "The route redirected to " + finalRoute + "."
-                );
+                throw new Error("The route redirected to " + finalRoute + ".");
             }
 
             await page.waitForFunction(
@@ -272,9 +265,8 @@ async function renderRoute(browser, route, outputPath, options = {}) {
                 return {
                     title: document.title.trim(),
                     heading:
-                        mainContent
-                            ?.querySelector("h1")
-                            ?.textContent?.trim() || "",
+                        mainContent?.querySelector("h1")?.textContent?.trim() ||
+                        "",
                     content: mainContent?.textContent?.trim() || "",
                     robots:
                         document
@@ -363,7 +355,9 @@ async function main() {
     const normalizedNotFoundRoute = normalizeRoute(notFoundRoute);
 
     if (!normalizedRoutes.includes("/")) {
-        throw new Error('The prerender route list must include the homepage "/".');
+        throw new Error(
+            'The prerender route list must include the homepage "/".'
+        );
     }
 
     if (new Set(normalizedRoutes).size !== normalizedRoutes.length) {
@@ -379,10 +373,8 @@ async function main() {
     if (
         normalizedRoutes.some(
             route =>
-                route
-                    .split("/")
-                    .filter(Boolean)[0]
-                    ?.toLowerCase() === "404.html"
+                route.split("/").filter(Boolean)[0]?.toLowerCase() ===
+                "404.html"
         )
     ) {
         throw new Error(
@@ -446,7 +438,8 @@ async function main() {
             if (renderedPage.route !== "/") {
                 await writeHtml(renderedPage.outputPath, renderedPage.html);
                 console.log(
-                    "Saved " + path.relative(projectRoot, renderedPage.outputPath)
+                    "Saved " +
+                        path.relative(projectRoot, renderedPage.outputPath)
                 );
             }
         }

@@ -26,10 +26,10 @@
     specify the environment variables that should be used in the production
     environment.
 -   Type in terminal: npm install.
--   Install the Chrome version used by the pinned Puppeteer version:
-    npm run prerender:install-browser. This is a one-time setup per
-    development environment. The browser is not downloaded automatically
-    because .npmrc disables package installation scripts.
+-   Install the Chrome version used by the pinned Puppeteer version: npm run
+    prerender:install-browser. This is a one-time setup per development
+    environment. The browser is not downloaded automatically because .npmrc
+    disables package installation scripts.
 -   To run locally, use npm run start:dev.
 -   Before going to production, fill required information in the following
     files:
@@ -38,8 +38,8 @@
         domain in the Sitemap directive;
     -   index.html: set the correct html lang, description, og:url, og:title,
         og:description, og:image, and og:site_name.
--   Run npm run build to type-check, build the Vite application, and
-    prerender the configured routes.
+-   Run npm run build to type-check, build the Vite application, and prerender
+    the configured routes.
 -   The production files are written to build/. Deploy the entire directory,
     preserving its nested folders and their index.html files.
 -   To test the production output locally, use npm run start.
@@ -63,17 +63,17 @@ To prerender another page:
 The script starts and stops Vite's production preview server itself. You do not
 need to run a server manually. It fails the build if a route cannot be opened,
 redirects to another path, does not render the expected h1, has an empty title,
-contains browser JavaScript errors, or has failed local critical resources.
-Each route is rendered in a fresh browser context. Generated files are written
-only after all pages have rendered successfully.
+contains browser JavaScript errors, or has failed local critical resources. Each
+route is rendered in a fresh browser context. Generated files are written only
+after all pages have rendered successfully.
 
 The script also generates build/404.html from the application's NotFoundPage.
 That page must render an h1 and include a robots meta tag containing noindex.
 The generated 404 page is not part of the public route list and must not be
 added to the sitemap.
 
-Only real, registered, indexable pages should be added to the public route
-list. Do not add the catch-all 404 route.
+Only real, registered, indexable pages should be added to the public route list.
+Do not add the catch-all 404 route.
 
 The npm run start command serves the generated files as static assets. Do not
 add the -s / --single option: it rewrites every URL to the root index.html and
@@ -81,11 +81,11 @@ hides route-specific prerendered files during local testing.
 
 When deploying to Cloudflare Workers Static Assets, preserve the generated
 directory structure. Set assets.html_handling to auto-trailing-slash and
-assets.not_found_handling to 404-page. The former serves folder index files
-at canonical trailing-slash URLs; the latter returns build/404.html with an
-actual HTTP 404 status for unknown paths. Avoid a Worker-wide SPA rewrite that
-always returns the root index.html, because that bypasses route-specific
-prerendered pages and turns missing pages into soft 404s.
+assets.not_found_handling to 404-page. The former serves folder index files at
+canonical trailing-slash URLs; the latter returns build/404.html with an actual
+HTTP 404 status for unknown paths. Avoid a Worker-wide SPA rewrite that always
+returns the root index.html, because that bypasses route-specific prerendered
+pages and turns missing pages into soft 404s.
 
 Use npm run build:spa only when you intentionally need a regular SPA build
 without the prerendering step. To serve that build with the usual SPA history
@@ -102,8 +102,8 @@ Possible values:
 -   local — for local development
 
 This variable affects the settings and behavior of the app, including internal
-configuration and interaction with external services. Depending on the
-project's context, the set of values can be easily extended.
+configuration and interaction with external services. Depending on the project's
+context, the set of values can be easily extended.
 
 ### REACT_APP_IFRAME_ALLOWED
 
@@ -117,6 +117,6 @@ website in iframe, the content will be replaced with the
 
 ### New Variables
 
-The REACT_APP_ prefix is retained for compatibility with existing environment
+The REACT*APP* prefix is retained for compatibility with existing environment
 files and is explicitly allowed in the Vite configuration. Use this prefix for
 all new variables.
