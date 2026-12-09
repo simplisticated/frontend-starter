@@ -22,20 +22,56 @@
     [environment variables](#environment-variables) that you want to use
     locally.
 -   If you plan to build the project for production locally (not on a remote
-    CI/CD service), also create a `.env.production` file in the root folder and
-    specify the environment variables that should be used in the production
-    environment.
--   Type in terminal: `npm install`
--   To run locally, use: `npm run start:dev`
+    CI/CD service), also create a `.env.production` file in the root folder
+    and specify the environment variables that should be used in the
+    production environment.
+-   Type in terminal: `npm install`.
+-   Install the Chrome version used by the pinned Puppeteer version:
+    `npm run prerender:install-browser`. This is a one-time setup per
+    development environment. The browser is not downloaded automatically
+    because `.npmrc` disables package installation scripts.
+-   To run locally, use: `npm run start:dev`.
 -   Before going to production, fill required information in the following
     files:
-    -   [sitemap.xml](./public/sitemap.xml): add URLs for all pages;
+    -   [sitemap.xml](./public/sitemap.xml): add URLs for all public pages;
     -   [robots.txt](./public/robots.txt): change only when it's really needed;
     -   [index.html](./index.html): `html lang`, `description`, `og:url`,
         `og:title`, `og:description`, `og:image`, `og:site_name`.
--   To build for production: `npm run build`, and then you can run the
-    production version locally by using `npm run start`
+-   Run `npm run build` to type-check, build the Vite application, and
+    prerender the configured routes.
+-   The production files are written to `build/`. Deploy the entire directory,
+    preserving its nested folders and their `index.html` files.
+-   To test the production output locally, use: `npm run start`.
 -   You're all set!
+
+## Static Prerendering
+
+The production build uses Puppeteer to open the built application in headless
+Chrome and save the rendered HTML for each route listed in
+[`scripts/prerender.mjs](./scripts/prerender.mjs).
+
+To prerender another page:
+
+1. Register the route in the React Router configuration.
+2. Add its pathname to the `routes` array in `scripts/prerender.mjs`.
+3. Make sure the page renders a visible `h1` and has a non-empty document
+   title. Set page-specific title and metadata with `react-helmet-async`.
+4. Add the public URL to `public/sitemap.xml` separately.
+
+The script starts and stops Vite's production preview server itself. You do not
+need to run a server manually. It fails the build if a route cannot be opened,
+does not render an `h1`, has an empty title, or throws a JavaScript error.
+The homepage snapshot is written last so it cannot be served as the SPA
+fallback while other routes are being rendered.
+
+Only real, registered, indexable pages should be added to the route list.
+Do not add the catch-all 404 route.
+
+When deploying to Cloudflare Workers Static Assets, preserve the generated
+directory structure. The `auto-trailing-slash` HTML handling mode (the
+default) resolves paths such as `/about` to `/about/index.html`. Avoid a
+Worker-wide SPA rewrite that always returns the root `index.html`, because
+that would bypass route-specific prerendered pages.
 
 ## Environment Variables
 
@@ -48,12 +84,13 @@ Possible values:
 -   `local` — for running the app locally
 
 This variable affects the settings and behavior of the app, including internal
-configuration and interaction with external services. Depending on the project's
-context, the set of values can be easily extended.
+configuration and interaction with external services. Depending on the
+project's context, the set of values can be easily extended.
 
 ### `REACT_APP_IFRAME_ALLOWED`
 
-Defines whether other websites are allowed to display this website in `iframe`.
+Defines whether other websites are allowed to display this website in
+`iframe`.
 
 Possible values: `true`, `false`.
 
@@ -63,6 +100,6 @@ website in `iframe`, the content will be replaced with the
 
 ### New Variables
 
-The `REACT_APP_` prefix is retained for compatibility with existing environment
-files and is explicitly allowed in the Vite configuration. Use `REACT_APP_`
-prefix for all new variables.
+The `REACT_APP_` prefix is retained for compatibility with existing
+environment files and is explicitly allowed in the Vite configuration. Use
+`REACT_APP_` prefix for all new variables.

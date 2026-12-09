@@ -3,13 +3,14 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "build": "tsc --noEmit && vite build",
+        "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
         "start": "serve -s build -l 3000",
         "start:dev": "vite",
-        "format": "prettier --write ."
+        "format": "prettier --write .",
+        "build:spa": "tsc --noEmit && vite build",
+        "prerender:install-browser": "puppeteer browsers install chrome"
     },
     "dependencies": {
-        "puppeteer": "25.19.0",
         "react": "17.0.1",
         "react-dom": "17.0.1",
         "react-helmet-async": "3.2.0",
@@ -28,6 +29,7 @@
         "@types/uuid": "10.0.0",
         "@vitejs/plugin-react": "6.3.0",
         "prettier": "2.5.1",
+        "puppeteer": "25.19.0",
         "serve": "13.0.2",
         "typescript": "7.0.2",
         "vite": "8.3.8"
