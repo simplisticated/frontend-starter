@@ -27,30 +27,47 @@ const networkIdleTimeout = 15_000;
  * Every public route must render a visible H1 inside #main-content.
  */
 async function getRoutesAsync() {
-    const packageJson = await (async () => {
+    const rawData = await (async () => {
         try {
-            const rawData = await readFile(`./package.json`);
+            const rawData = await readFile(
+                path.join(projectRoot, "package.json"),
+                "utf8"
+            );
+            return rawData;
+        } catch {
+            return null;
+        }
+    })();
+    if (!rawData) {
+        throw new Error("Unable to read package.json");
+    }
+
+    const packageJson = (() => {
+        try {
             return JSON.parse(rawData);
         } catch {
             return null;
         }
     })();
     if (!packageJson) {
-        throw new Error("");
-    }
-    if (!packageJson.prerender) {
-        throw new Error("");
-    }
-    if (!packageJson.prerender.routes) {
-        throw new Error("");
-    }
-    if (packageJson.prerender.routes.length === 0) {
-        throw new Error("");
+        throw new Error("Unable to parse package.json");
     }
     if (
-        !packageJson.prerender.routes.every(value => typeof value === "string")
+        !packageJson.prerender ||
+        !packageJson.prerender.routes ||
+        !Array.isArray(packageJson.prerender.routes) ||
+        packageJson.prerender.routes.length === 0
     ) {
-        throw new Error("");
+        throw new Error(
+            "package.json must define a non-empty prerender.routes array."
+        );
+    }
+    if (
+        !packageJson.prerender.routes.every(
+            route => typeof route === "string" && route.length > 0
+        )
+    ) {
+        throw new Error("Every prerender route must be a non-empty string.");
     }
     return packageJson.prerender.routes;
 }
