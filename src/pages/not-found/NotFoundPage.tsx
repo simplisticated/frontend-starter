@@ -9,7 +9,7 @@ export function NotFoundPage() {
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
 
-            <main className="flex min-h-[65vh] items-center justify-center px-6 py-20">
+            <div className="flex min-h-[65vh] items-center justify-center px-6 py-20">
                 <div className="w-full max-w-xl text-center">
                     <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
                         Ошибка 404
@@ -48,7 +48,7 @@ export function NotFoundPage() {
                         </Link>
                     </div>
                 </div>
-            </main>
+            </div>
         </>
     );
 }
