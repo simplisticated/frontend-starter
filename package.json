@@ -8,7 +8,8 @@
         "start:dev": "vite",
         "format": "prettier --write .",
         "build:spa": "tsc --noEmit && vite build",
-        "prerender:install-browser": "puppeteer browsers install chrome"
+        "prerender:install-browser": "puppeteer browsers install chrome",
+        "start:spa": "serve -s build -l 3000"
     },
     "dependencies": {
         "react": "17.0.1",
