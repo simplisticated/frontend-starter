@@ -4,7 +4,7 @@ import reportWebVitals from "./reportWebVitals";
 import { App } from "./app/App";
 import { getOrCreateUserIdentifier } from "./tools/user-identifier";
 
-ReactDOM.render(
+ReactDOM.hydrate(
     <React.StrictMode>
         <App />
     </React.StrictMode>,
