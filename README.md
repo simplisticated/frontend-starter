@@ -88,7 +88,8 @@ always returns the root index.html, because that bypasses route-specific
 prerendered pages and turns missing pages into soft 404s.
 
 Use npm run build:spa only when you intentionally need a regular SPA build
-without the prerendering step.
+without the prerendering step. To serve that build with the usual SPA history
+fallback, run npm run start:spa instead of npm run start.
 
 ## Environment Variables
 
