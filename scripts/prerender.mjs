@@ -222,6 +222,12 @@ async function renderRoute(browser, route, outputPath, options = {}) {
 
             const finalUrl = new URL(page.url());
 
+            if (finalUrl.search || finalUrl.hash) {
+                throw new Error(
+                    "The route redirected to a URL with a query string or hash."
+                );
+            }
+
             if (finalUrl.origin !== previewOrigin) {
                 throw new Error(
                     "The route redirected outside the local preview origin: " +
