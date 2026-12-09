@@ -4,7 +4,10 @@ import path from "node:path";
 
 const baseUrl = "http://localhost:3000";
 
-const routes = ["/", "/about", "/contacts"];
+/**
+ * List of routes to prerender. You can add more routes as needed.
+ */
+const routes = ["/"];
 
 const browser = await puppeteer.launch();
 
