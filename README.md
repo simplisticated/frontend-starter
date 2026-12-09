@@ -1,9 +1,10 @@
 # Frontend Starter
 
-This project is a starter for building websites with React and TypeScript.
+This project is a starter for a traditional client-side React app with
+TypeScript and build-time page pre-rendering.
 
-The project was designed with a strong focus on security when working with
-open-source software:
+It was designed with a strong focus on security when working with open-source
+software:
 
 -   All dependency versions are strictly pinned and are not updated unless
     absolutely necessary.
@@ -103,7 +104,7 @@ saved value is applied.
 
 ## Environment Variables
 
-### REACT_APP_ENVIRONMENT
+### `REACT_APP_ENVIRONMENT`
 
 Possible values:
 
@@ -115,18 +116,18 @@ This variable affects the settings and behavior of the app, including internal
 configuration and interaction with external services. Depending on the project's
 context, the set of values can be easily extended.
 
-### REACT_APP_IFRAME_ALLOWED
+### `REACT_APP_IFRAME_ALLOWED`
 
-Defines whether other websites are allowed to display this website in iframe.
+Defines whether other websites are allowed to display this website in `iframe`.
 
-Possible values: true, false.
+Possible values: `true`, `false`.
 
-When the variable is set to false and another website is trying to load this
+When the variable is set to `false` and another website is trying to load this
 website in iframe, the content will be replaced with the
 [IFramePlaceholder](./src/app/IFramePlaceholder.tsx) component.
 
 ### New Variables
 
-The REACT*APP* prefix is retained for compatibility with existing environment
+The `REACT_APP_` prefix is retained for compatibility with existing environment
 files and is explicitly allowed in the Vite configuration. Use this prefix for
 all new variables.
