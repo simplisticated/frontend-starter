@@ -87,9 +87,17 @@ HTTP 404 status for unknown paths. Avoid a Worker-wide SPA rewrite that always
 returns the root index.html, because that bypasses route-specific prerendered
 pages and turns missing pages into soft 404s.
 
-Use npm run build:spa only when you intentionally need a regular SPA build
+Use `npm run build:spa` only when you intentionally need a regular SPA build
 without the prerendering step. To serve that build with the usual SPA history
-fallback, run npm run start:spa instead of npm run start.
+fallback, run npm run start:spa instead of `npm run start`.
+
+When hydrating a prerendered page, the first client render must match the
+generated HTML. Do not read GET parameters or `localStorage` in a state
+initializer, including a lazy `useState` initializer: prerendering runs without
+request query parameters and in a fresh browser context. Initialize state with a
+deterministic value, then read browser-specific values in useEffect and update
+the state after hydration. The UI may briefly show the default state before the
+saved value is applied.
 
 ## Environment Variables
 
