@@ -89,7 +89,7 @@ Possible values:
 
 -   `production` — official production build
 -   `internal` — for internal team testing
--   `local` — for local development
+-   `local` — for running the app locally
 
 This variable affects the settings and behavior of the app, including internal
 configuration and interaction with external services. Depending on the

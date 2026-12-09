@@ -237,6 +237,16 @@ async function main() {
                         );
                     }
 
+                    const finalRoute = normalizeRoute(
+                        new URL(page.url()).pathname
+                    );
+
+                    if (finalRoute !== route) {
+                        throw new Error(
+                            "The route redirected to " + finalRoute + "."
+                        );
+                    }
+
                     // Wait until React has mounted before checking page content.
                     await page.waitForFunction(
                         () => {
