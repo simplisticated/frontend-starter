@@ -9,6 +9,7 @@
         "format": "prettier --write ."
     },
     "dependencies": {
+        "puppeteer": "25.19.0",
         "react": "17.0.1",
         "react-dom": "17.0.1",
         "react-helmet-async": "3.2.0",
